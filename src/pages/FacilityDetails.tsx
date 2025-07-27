@@ -62,7 +62,42 @@ const FacilityDetails: React.FC = () => {
     priority: 'normal' as 'normal' | 'urgent'
   });
 
-  if (!facility) {
+  // Mock data for enhanced details - memoized to prevent re-rendering issues
+  const mockData = useMemo(() => {
+    if (!facility) return null;
+    return {
+      rating: 4.2 + Math.random() * 0.8,
+      reviewCount: Math.floor(Math.random() * 200) + 50,
+      waitTime: Math.floor(Math.random() * 30) + 5,
+      busyLevel: Math.random() > 0.5 ? 'Moderate' : 'Low',
+      mapMarkers: [{
+        id: facility.id,
+        position: [5.6037 + (Math.random() - 0.5) * 0.02, -0.1870 + (Math.random() - 0.5) * 0.02] as [number, number],
+        title: facility.name,
+        description: facility.location,
+        type: facility.type.toLowerCase() as 'clinic' | 'pharmacy'
+      }]
+    };
+  }, [facility]);
+
+  // Generate available time slots - memoized to prevent recalculation
+  const timeSlots = useMemo(() => {
+    const slots = [];
+    for (let hour = 9; hour <= 17; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        slots.push(time);
+      }
+    }
+    return slots;
+  }, []);
+
+  const availableServices = useMemo(() =>
+    facility ? facility.services.filter(s => s.available) : [],
+    [facility]
+  );
+
+  if (!facility || !mockData) {
     return (
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
         <motion.div
@@ -89,21 +124,6 @@ const FacilityDetails: React.FC = () => {
       </div>
     );
   }
-
-  // Mock data for enhanced details - memoized to prevent re-rendering issues
-  const mockData = useMemo(() => ({
-    rating: 4.2 + Math.random() * 0.8,
-    reviewCount: Math.floor(Math.random() * 200) + 50,
-    waitTime: Math.floor(Math.random() * 30) + 5,
-    busyLevel: Math.random() > 0.5 ? 'Moderate' : 'Low',
-    mapMarkers: [{
-      id: facility.id,
-      position: [5.6037 + (Math.random() - 0.5) * 0.02, -0.1870 + (Math.random() - 0.5) * 0.02] as [number, number],
-      title: facility.name,
-      description: facility.location,
-      type: facility.type.toLowerCase() as 'clinic' | 'pharmacy'
-    }]
-  }), [facility.id, facility.name, facility.location, facility.type]);
 
   const { rating, reviewCount, waitTime, busyLevel, mapMarkers } = mockData;
 
@@ -174,23 +194,6 @@ const FacilityDetails: React.FC = () => {
       });
     }, 3000);
   };
-
-  // Generate available time slots - memoized to prevent recalculation
-  const timeSlots = useMemo(() => {
-    const slots = [];
-    for (let hour = 9; hour <= 17; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        slots.push(time);
-      }
-    }
-    return slots;
-  }, []);
-
-  const availableServices = useMemo(() =>
-    facility.services.filter(s => s.available),
-    [facility.services]
-  );
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
@@ -378,7 +381,7 @@ const FacilityDetails: React.FC = () => {
                     return (
                       <motion.button
                         key={tab.id}
-                        onClick={() => setActiveTab(tab.id as any)}
+                        onClick={() => setActiveTab(tab.id as 'overview' | 'medicines' | 'services')}
                         className={`flex items-center space-x-2 py-4 border-b-2 font-medium transition-all duration-200 ${
                           activeTab === tab.id
                             ? 'border-primary-500 text-primary-600 dark:text-primary-400'

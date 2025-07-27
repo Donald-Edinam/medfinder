@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
@@ -12,7 +12,6 @@ import {
   Activity,
   Heart,
   Zap,
-  Globe,
   CheckCircle,
   Phone,
   Mail,
@@ -21,18 +20,10 @@ import {
   TrendingUp,
   Sparkles,
   Bot,
-  Filter,
   X,
-  ChevronDown,
   Play,
-  Pause,
-  Volume2,
-  VolumeX,
   Send,
   MapIcon,
-  Building2,
-  Stethoscope,
-  Pill,
   Calendar,
   CreditCard,
   Facebook,

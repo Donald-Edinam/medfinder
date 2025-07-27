@@ -19,8 +19,6 @@ import {
   Shield,
   Palette,
   Database,
-  Mail,
-  Globe
 } from 'lucide-react';
 import { facilities as initialFacilities } from '../data/facilities';
 import { Facility } from '../types';
@@ -193,7 +191,7 @@ const Admin: React.FC = () => {
     document.body.removeChild(link);
   };
 
-  const updateSettings = (category: string, key: string, value: any) => {
+  const updateSettings = (category: string, key: string, value: boolean | string | number) => {
     setSettings(prev => ({
       ...prev,
       [category]: {
@@ -372,7 +370,7 @@ const Admin: React.FC = () => {
                     </label>
                     <select
                       value={filterType}
-                      onChange={(e) => setFilterType(e.target.value as any)}
+                      onChange={(e) => setFilterType(e.target.value as 'All' | 'Clinic' | 'Pharmacy')}
                       className="input"
                     >
                       <option value="All">All Types</option>
@@ -387,7 +385,7 @@ const Admin: React.FC = () => {
                     </label>
                     <select
                       value={filterStatus}
-                      onChange={(e) => setFilterStatus(e.target.value as any)}
+                      onChange={(e) => setFilterStatus(e.target.value as 'All' | 'Available' | 'Unavailable')}
                       className="input"
                     >
                       <option value="All">All Statuses</option>

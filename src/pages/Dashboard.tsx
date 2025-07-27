@@ -2,8 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Search, 
-  Filter, 
-  MapPin, 
   SlidersHorizontal,
   Grid3X3,
   List,
@@ -34,7 +32,7 @@ const Dashboard: React.FC = () => {
   const types = ['All', 'Clinic', 'Pharmacy'];
 
   const filteredFacilities = useMemo(() => {
-    let filtered = facilities.filter(facility => {
+    const filtered = facilities.filter(facility => {
       const matchesSearch = searchTerm === '' || 
         facility.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         facility.medicines.some(med => med.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
