@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { User } from '../types';
+import { users, StoredUser } from '../data/users';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => boolean;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -23,22 +24,31 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    const stored = localStorage.getItem('medfinder_user');
+    return stored ? (JSON.parse(stored) as User) : null;
+  });
 
-  const login = (email: string, password: string): boolean => {
-    // Dummy authentication logic
-    if (email === 'test@user.com' && password === '123456') {
-      setUser({ email, role: 'user' });
-      return true;
-    } else if (email === 'admin@medifinder.com' && password === 'admin123') {
-      setUser({ email, role: 'admin' });
-      return true;
+  const login = async (email: string, password: string): Promise<boolean> => {
+    // Real data from local `users` store (could be swapped with API call)
+    const matched = users.find(
+      (u: StoredUser) => u.email.toLowerCase() === email.toLowerCase() && u.password === password,
+    );
+
+    if (!matched) {
+      return false;
     }
-    return false;
+
+    const nextUser: User = { email: matched.email, role: matched.role };
+    setUser(nextUser);
+    localStorage.setItem('medfinder_user', JSON.stringify(nextUser));
+
+    return true;
   };
 
   const logout = () => {
     setUser(null);
+    localStorage.removeItem('medfinder_user');
   };
 
   const isAuthenticated = user !== null;

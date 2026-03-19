@@ -18,14 +18,14 @@ const Login: React.FC = () => {
     setIsLoading(true);
     setError('');
 
-    // Simulate loading delay
+    // Simulate loading delay (for spinner UX)
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const success = login(email, password);
+    const success = await login(email, password);
     if (success) {
       navigate('/dashboard');
     } else {
-      setError('Invalid credentials. Try test@user.com / 123456 or admin@medifinder.com / admin123');
+      setError('Invalid credentials. Use test@user.com / 123456 or admin@medifinder.com / admin123');
     }
     setIsLoading(false);
   };
